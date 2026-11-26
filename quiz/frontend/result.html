@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Results | STAINLESS Quiz</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="card">
+
+        <h1>Quiz complete</h1>
+
+        <div class="score" id="score">0 / 0</div>
+
+        <div class="percent" id="percentage">0%</div>
+
+        <p class="remark" id="remark"></p>
+
+        <div class="btn-row">
+            <button class="btn" id="restart-button" type="button">
+                Take another quiz
+            </button>
+        </div>
+
+    </main>
+
+    <main class="card" id="corrections-card">
+
+        <h2>Quiz Corrections</h2>
+
+        <div id="corrections-container"></div>
+
+    </main>
+
+
+    <script>
+
+        // GET QUIZ RESULTS
+
+        const result = JSON.parse(
+            sessionStorage.getItem("quiz_result") || "null"
+        );
+
+
+        // CHECK RESULTS
+
+        if (!result) {
+
+            window.location.href = "index.html";
+
+        } else {
+
+            displayResults();
+
+        }
+
+
+        // DISPLAY SCORE AND REMARK
+
+        function displayResults() {
+
+            document.getElementById("score").textContent =
+                `${result.score} / ${result.total_questions}`;
+
+            document.getElementById("percentage").textContent =
+                `${result.percentage}%`;
+
+            document.getElementById("remark").textContent =
+                result.remark;
+
+
+            // DISPLAY CORRECTIONS
+
+            const container = document.getElementById(
+                "corrections-container"
+            );
+
+            container.innerHTML = "";
+
+            result.corrections.forEach(function(question, index) {
+
+                const questionCard = document.createElement("div");
+
+                questionCard.className = "correction-item";
+
+
+                const questionTitle = document.createElement("h3");
+
+                questionTitle.textContent =
+                    `${index + 1}. ${question.Quest}`;
+
+
+                const status = document.createElement("p");
+
+                status.className = question.is_correct
+                    ? "correct-answer"
+                    : "incorrect-answer";
+
+                status.textContent = question.is_correct
+                    ? "Correct!"
+                    : "Incorrect";
+
+
+                const selected = document.createElement("p");
+
+                selected.textContent =
+                    `Your answer: ${question.selected_answer ?? "Not answered"}`;
+
+
+                const correct = document.createElement("p");
+
+                correct.textContent =
+                    `Correct answer: ${question.correct_answer}`;
+
+
+                const explanation = document.createElement("p");
+
+                explanation.textContent =
+                    `Explanation: ${question.Explanation}`;
+
+
+                questionCard.appendChild(questionTitle);
+                questionCard.appendChild(status);
+                questionCard.appendChild(selected);
+                questionCard.appendChild(correct);
+                questionCard.appendChild(explanation);
+
+                container.appendChild(questionCard);
+
+            });
+
+        }
+
+
+        // RESTART QUIZ
+
+        document.getElementById("restart-button").addEventListener(
+            "click",
+            function() {
+
+                sessionStorage.removeItem("quiz_id");
+                sessionStorage.removeItem("quiz_questions");
+                sessionStorage.removeItem("quiz_answers");
+                sessionStorage.removeItem("quiz_result");
+                sessionStorage.removeItem("quiz_topic");
+                sessionStorage.removeItem("quiz_level");
+                sessionStorage.removeItem("quiz_duration");
+                sessionStorage.removeItem("deadline");
+
+                window.location.href = "index.html";
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>

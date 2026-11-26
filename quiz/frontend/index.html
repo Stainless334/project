@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STAINLESS Quiz</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <h1>STAINLESS Quiz</h1>
+
+  <p class="lead">
+    PUSH PAST YOUR LIMITS!!!<br>
+    Pick a topic, choose your level, select a duration and start the quiz strong.
+  </p>
+
+  <main class="card">
+
+    <div id="error-message" class="flash" hidden></div>
+
+    <form id="quiz-form">
+
+      <div class="field">
+        <label class="field-label" for="topic">Topic</label>
+        <input
+          type="text"
+          id="topic"
+          name="topic"
+          placeholder="e.g. Calculus, World History"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="level">Difficulty</label>
+        <select id="level" name="level" required>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="number">
+          Number of questions (5 to 30)
+        </label>
+
+        <input
+          type="number"
+          id="number"
+          name="number"
+          min="5"
+          max="30"
+          value="5"
+          required
+        >
+      </div>
+
+      <div class="duration-section">
+        <h3>Choose Your Quiz Duration</h3>
+        <p>How much time do you need?</p>
+
+        <div class="duration-options">
+
+          <label class="duration-card">
+            <input type="radio" name="duration" value="5" checked>
+            <strong>5 Minutes</strong>
+            <small>Quick Quiz</small>
+          </label>
+
+          <label class="duration-card">
+            <input type="radio" name="duration" value="10">
+            <strong>10 Minutes</strong>
+            <small>Standard Quiz</small>
+          </label>
+
+          <label class="duration-card">
+            <input type="radio" name="duration" value="15">
+            <strong>15 Minutes</strong>
+            <small>Extended Quiz</small>
+          </label>
+
+          <label class="duration-card">
+            <input type="radio" name="duration" value="30">
+            <strong>30 Minutes</strong>
+            <small>Challenge Mode</small>
+          </label>
+
+        </div>
+
+        <div class="custom-duration">
+          <label for="custom-duration">
+            Or enter your own duration (1-180 minutes)
+          </label>
+
+          <input
+            type="number"
+            id="custom-duration"
+            name="custom_duration"
+            min="1"
+            max="180"
+            placeholder="e.g. 20"
+          >
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" type="submit" id="start-button">
+          Start quiz
+        </button>
+      </div>
+
+    </form>
+
+    <div id="loading-screen" class="loading-screen" hidden>
+      <div class="loader-content">
+        <div class="loader"></div>
+        <h2>Loading questions...</h2>
+        <p>Please wait!</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    try {
+      sessionStorage.removeItem("deadline");
+    } catch (error) {
+      console.error(error);
+    }
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>

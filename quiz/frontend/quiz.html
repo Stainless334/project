@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>STAINLESS Quiz</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="quiz-bg">
+
+    <main class="card">
+
+        <div class="topbar">
+            <span id="question-counter">Question 1 of 5</span>
+            <span class="timer" id="timer">05:00</span>
+        </div>
+
+        <div class="progress">
+            <span id="progress-bar"></span>
+        </div>
+
+        <div id="error-message" class="flash" hidden></div>
+
+        <h2 class="question" id="question-text"></h2>
+
+        <div class="options" id="options-container"></div>
+
+        <div class="btn-row">
+
+            <button class="btn ghost" id="previous-button" type="button">
+                Previous
+            </button>
+
+            <button class="btn" id="next-button" type="button">
+                Next
+            </button>
+
+            <button class="btn" id="submit-button" type="button" hidden>
+                Submit quiz
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000";
+
+        // GET QUIZ INFORMATION
+
+        const questions = JSON.parse(
+            sessionStorage.getItem("quiz_questions") || "null"
+        );
+
+        const quizId = sessionStorage.getItem("quiz_id");
+
+        let answers = JSON.parse(
+            sessionStorage.getItem("quiz_answers") || "{}"
+        );
+
+        let currentQuestion = 0;
+        let isSubmitting = false;
+
+        const questionText = document.getElementById("question-text");
+        const optionsContainer = document.getElementById("options-container");
+
+        const questionCounter = document.getElementById("question-counter");
+        const progressBar = document.getElementById("progress-bar");
+
+        const previousButton = document.getElementById("previous-button");
+        const nextButton = document.getElementById("next-button");
+        const submitButton = document.getElementById("submit-button");
+
+        const timerElement = document.getElementById("timer");
+        const errorMessage = document.getElementById("error-message");
+
+
+        // CHECK WHETHER A QUIZ EXISTS
+
+        if (!questions || !quizId || questions.length === 0) {
+            window.location.href = "index.html";
+        }
+
+
+        // DISPLAY QUESTION
+
+        function displayQuestion() {
+
+            const question = questions[currentQuestion];
+
+            questionText.textContent = question.Quest;
+
+            questionCounter.textContent =
+                `Question ${currentQuestion + 1} of ${questions.length}`;
+
+            progressBar.style.width =
+                `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+
+            // CLEAR PREVIOUS OPTIONS
+
+            optionsContainer.innerHTML = "";
+
+
+            // CREATE ANSWER OPTIONS
+
+            question.Option.forEach(function(option, index) {
+
+                const label = document.createElement("label");
+                label.className = "option";
+
+                const input = document.createElement("input");
+
+                input.type = "radio";
+                input.name = "option";
+                input.value = option;
+
+                if (answers[currentQuestion] === option) {
+                    input.checked = true;
+                }
+
+                input.addEventListener("change", function() {
+
+                    answers[currentQuestion] = option;
+
+                    sessionStorage.setItem(
+                        "quiz_answers",
+                        JSON.stringify(answers)
+                    );
+
+                });
+
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(" " + option));
+
+                optionsContainer.appendChild(label);
+
+            });
+
+
+            // BUTTON STATES
+
+            previousButton.disabled = currentQuestion === 0;
+
+            if (currentQuestion === questions.length - 1) {
+                nextButton.hidden = true;
+                submitButton.hidden = false;
+            } else {
+                nextButton.hidden = false;
+                submitButton.hidden = true;
+            }
+
+        }
+
+
+        // NEXT QUESTION
+
+        nextButton.addEventListener("click", function() {
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+            }
+
+        });
+
+
+        // PREVIOUS QUESTION
+
+        previousButton.addEventListener("click", function() {
+
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+
+        });
+
+
+        // SUBMIT QUIZ
+
+        async function submitQuiz() {
+
+            if (isSubmitting) return;
+
+            isSubmitting = true;
+
+            clearInterval(timerInterval);
+
+            nextButton.disabled = true;
+            previousButton.disabled = true;
+            submitButton.disabled = true;
+
+            errorMessage.hidden = true;
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/api/quiz/${quizId}/submit`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            answers: answers
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.error || "Unable to submit quiz."
+                    );
+                }
+
+
+                // SAVE RESULTS FOR THE RESULT PAGE
+
+                sessionStorage.setItem(
+                    "quiz_result",
+                    JSON.stringify(result)
+                );
+
+
+                // OPEN RESULT PAGE
+
+                window.location.href = "result.html";
+
+            } catch (error) {
+
+                console.error(error);
+
+                isSubmitting = false;
+
+                nextButton.disabled = false;
+                previousButton.disabled = false;
+                submitButton.disabled = false;
+
+                errorMessage.textContent = error.message;
+                errorMessage.hidden = false;
+
+            }
+
+        }
+
+
+        submitButton.addEventListener("click", submitQuiz);
+
+
+        // QUIZ TIMER
+
+        let deadline = Number(
+            sessionStorage.getItem("deadline")
+        );
+
+        if (!deadline) {
+
+            const duration = Number(
+                sessionStorage.getItem("quiz_duration")
+            );
+
+            deadline = Date.now() + duration * 1000;
+
+            sessionStorage.setItem("deadline", deadline);
+
+        }
+
+
+        function updateTimer() {
+
+            const remaining = Math.max(
+                0,
+                Math.ceil((deadline - Date.now()) / 1000)
+            );
+
+            const minutes = String(
+                Math.floor(remaining / 60)
+            ).padStart(2, "0");
+
+            const seconds = String(
+                remaining % 60
+            ).padStart(2, "0");
+
+            timerElement.textContent = `${minutes}:${seconds}`;
+
+            timerElement.classList.toggle(
+                "low",
+                remaining <= 60
+            );
+
+            if (remaining <= 0) {
+                submitQuiz();
+            }
+
+        }
+
+
+        const timerInterval = setInterval(updateTimer, 1000);
+
+        updateTimer();
+
+
+        // DISPLAY FIRST QUESTION
+
+        displayQuestion();
+
+    </script>
+
+</body>
+</html>
