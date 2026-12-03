@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
         // SHOW LOADING SCREEN
-
+        loadingScreen.hidden = false;
         loadingScreen.classList.add("active");
         startButton.disabled = true;
 
@@ -139,6 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
             console.error("Quiz error:", error);
 
             loadingScreen.classList.remove("active");
+            loadingScreen.hidden = true;
             startButton.disabled = false;
 
             showError(error.message || "Something went wrong. Please try again.");

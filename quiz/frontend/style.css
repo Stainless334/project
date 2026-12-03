@@ -360,3 +360,6 @@ button[value="submit"]:hover { box-shadow: 0 0 32px 6px rgba(34,211,238,.65); }
 #restart-button {
     cursor: pointer;
 }
+[hidden] {
+    display: none !important;
+}
